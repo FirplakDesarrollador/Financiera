@@ -109,3 +109,10 @@
 - Supabase: se agregó `https://financiera-mu.vercel.app/auth/callback` a las Redirect URLs.
 - Login: en el proyecto compartido `auth.users.encrypted_password` es NOT NULL (no es lo estándar de Supabase), así que una cuenta que entra por primera vez con Microsoft falla («Error updating user»). Solo funcionan cuentas que ya existen con correo; Microsoft se vincula al entrar. Mientras el administrador del proyecto no cambie eso, cada persona nueva se crea antes (Admin API, correo confirmado, clave aleatoria no guardada). Creada así la cuenta del aprendiz de Financiera. Ojo: el disparador del CRM la agrega a `CRM_Usuarios` como VENDEDOR.
 - La página de conciliación fallaba en Vercel porque el módulo del robot importaba `playwright-core` al inicio y Vercel no empaca `browsers.json`. Ahora Playwright se importa solo al lanzar el robot, y el robot queda apagado cuando corre en Vercel (`process.env.VERCEL`): allí no hay Edge visible para el reCAPTCHA. En Vercel la carga se genera y se sube a Libera a mano (o desde la app corriendo en el PC).
+
+## 2026-12-21 · Robot de Libera en el PC (app en Vercel)
+
+- Pedido del desarrollador: con la app en Vercel no se abría Libera para el reCAPTCHA. Se separó el robot en núcleo (`robot-libera-nucleo.ts`, solo Node + Playwright) y dos modos: «servidor» (como antes, app en el PC) y «pc» (envío en cola + programa local `npm run robot:libera`).
+- Migración `20261221_financiera_libera_robot_pc` aplicada: estado `en_cola`, columnas `modo` y `tomado_el`, `libera_iniciar_envio(p_carga, p_modo)` y las funciones `libera_robot_tomar` / `libera_robot_actualizar` (solo `service_role`).
+- API `/api/robot-libera/tomar` y `/avance` con llave `LIBERA_ROBOT_TOKEN`; el proxy de login las deja pasar porque validan su propia llave.
+- Probado: la API rechaza llaves malas (401) y datos no válidos (400) y no toca envíos que no son del PC (409); la cola en la base, dentro de una transacción revertida (toma una sola vez, avance, «enviada» confirma la carga y escribe el evento). Asesor de seguridad: sin hallazgos nuevos. Falta la prueba con un envío real a Libera.

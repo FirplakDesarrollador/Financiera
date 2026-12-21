@@ -38,7 +38,7 @@ td.libera-celda-texto { display: table-cell; }
 
 /* Envíos del robot a Libera */
 .libera-chip.envio-enviada { background: rgb(61 110 85 / .1); color: var(--success); }
-.libera-chip.envio-en_proceso, .libera-chip.envio-esperando_ingreso { background: var(--navy-50); color: var(--color-text); }
+.libera-chip.envio-en_cola, .libera-chip.envio-en_proceso, .libera-chip.envio-esperando_ingreso { background: var(--navy-50); color: var(--color-text); }
 .libera-chip.envio-revisar { background: rgb(138 100 32 / .1); color: var(--warning); }
 .libera-chip.envio-error { background: rgb(158 67 53 / .08); color: var(--danger); }
 .libera-evidencia { align-items: center; display: inline-flex; gap: 4px; }

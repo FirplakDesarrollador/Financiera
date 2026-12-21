@@ -4,11 +4,11 @@ import { ArrowLeft, CheckCircle2, CircleAlert, Download, Info, LoaderCircle } fr
 import { CerrarCarga } from "@/components/conciliacion-libera/Acciones";
 import { SeguirEnvio, SubirALibera } from "@/components/conciliacion-libera/EnvioLibera";
 import Envios from "@/components/conciliacion-libera/Envios";
-import { robotLiberaConfigurado } from "@/lib/conciliacion-libera/robot-libera";
+import { modoRobotLibera } from "@/lib/conciliacion-libera/robot-libera";
 import { tienePermiso } from "@/lib/auth/acceso";
 import { cargarCarga, cargarEnvios } from "@/lib/conciliacion-libera/datos";
 import { fechaArchivo } from "@/lib/conciliacion-libera/excel";
-import { ESTADO_CARGA_TEXTO, ESTADO_ENVIO_TEXTO, RUTA, TITULO_MODULO } from "@/lib/conciliacion-libera/types";
+import { ENVIO_ACTIVO, ESTADO_CARGA_TEXTO, ESTADO_ENVIO_TEXTO, RUTA, TITULO_MODULO } from "@/lib/conciliacion-libera/types";
 import { formatCurrency, formatDateTime, formatNumber } from "@/lib/format";
 
 export const metadata = { title: `Carga a Libera · ${TITULO_MODULO} | Financiera Firplak` };
@@ -21,9 +21,11 @@ export default async function CargaPage({ params, searchParams }: { params: Prom
   ]);
   if (!resultado) notFound();
   const { carga, filas } = resultado;
-  const robot = robotLiberaConfigurado();
+  const modo = modoRobotLibera();
+  const robot = modo !== null;
   const ultimo = envios[0] ?? null;
-  const enCurso = ultimo?.estado === "en_proceso" || ultimo?.estado === "esperando_ingreso";
+  const enCurso = Boolean(ultimo && ENVIO_ACTIVO.includes(ultimo.estado));
+  const equipo = ultimo?.modo === "pc" ? "el PC del robot" : "este equipo";
   const descarga = `/api/conciliacion-libera/cargas/${carga.id}/excel`;
 
   return (
@@ -46,7 +48,7 @@ export default async function CargaPage({ params, searchParams }: { params: Prom
       {enCurso && ultimo && (
         <div className="form-aviso info" role="status" aria-live="polite">
           <LoaderCircle size={18} className="billing-spin" aria-hidden="true" />
-          <span><strong>{ESTADO_ENVIO_TEXTO[ultimo.estado]}.</strong> {ultimo.paso}{ultimo.estado === "esperando_ingreso" ? " El robot ya escribió el usuario y la clave en la ventana de Edge que se abrió en este equipo." : ""}</span>
+          <span><strong>{ESTADO_ENVIO_TEXTO[ultimo.estado]}.</strong> {ultimo.paso}{ultimo.estado === "esperando_ingreso" ? ` El robot ya escribió el usuario y la clave en la ventana de Edge que se abrió en ${equipo}.` : ""}{ultimo.estado === "en_cola" ? " El programa del robot de Libera tiene que estar abierto en el PC (npm run robot:libera); si no lo toma en 15 minutos, el envío se cancela y puedes reintentar." : ""}</span>
         </div>
       )}
       {!enCurso && ultimo && carga.estado === "generada" && (ultimo.estado === "error" || ultimo.estado === "revisar") && (

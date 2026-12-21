@@ -2,9 +2,13 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { esCorreoPermitido } from "@/lib/auth/dominio";
 
-// Toda ruta exige sesión de Supabase (Microsoft 365) con correo @firplak.com, salvo /login y /auth.
+// Toda ruta exige sesión de Supabase (Microsoft 365) con correo @firplak.com, salvo /login, /auth y /api/robot-libera
+// (programa del PC, con su propia llave).
 // Refresca las cookies de la sesión en cada petición. Las API responden 401 en JSON en lugar de redirigir.
 export async function proxy(request: NextRequest) {
+  // El programa del robot de Libera en el PC no tiene sesión de usuario: esas rutas validan LIBERA_ROBOT_TOKEN ellas mismas.
+  if (request.nextUrl.pathname.startsWith("/api/robot-libera/")) return NextResponse.next();
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
