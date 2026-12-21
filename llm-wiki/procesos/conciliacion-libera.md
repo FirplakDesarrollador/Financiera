@@ -119,7 +119,7 @@ Estados de una factura: `pendiente` → `en_carga` → `confirmada`; `descartada
 ## 6d. Subida automática a Libera (robot asistido)
 
 - **Flujo:** la persona revisa las facturas y da «Generar archivo». Si el servidor tiene `LIBERA_URL`, `LIBERA_USUARIO` y `LIBERA_CLAVE` en `.env.local`, el robot arranca solo; si no, o para reintentar, se usa el botón «Subir a Libera» en la página de la carga.
-- **reCAPTCHA (no se salta):** el robot abre **Microsoft Edge visible en el equipo donde corre la app**, escribe usuario y clave, y la persona marca «No soy un robot» y da «Ingresar» (tiene 5 minutos). Por eso la app tiene que correr en el equipo de quien hace la carga, o en uno donde alguien vea la ventana. Libera no pide doble factor.
+- **reCAPTCHA (no se salta):** el robot abre **Microsoft Edge visible en el equipo donde corre la app**, escribe usuario y clave, y la persona marca «No soy un robot» y da «Ingresar» (tiene 5 minutos). Por eso la app tiene que correr en el equipo de quien hace la carga, o en uno donde alguien vea la ventana. Libera no pide doble factor. **En Vercel el robot está apagado** (2026-12-21): no aparece «Subir a Libera» y el archivo generado se sube a mano.
 - **Pasos reales del robot** (`src/lib/conciliacion-libera/robot-libera.ts`, validados con el ensayo del 2026-12-18 hasta antes del «Enviar» final):
   1. Login.jsp → la persona marca reCAPTCHA e «Ingresar». Libera abre la aplicación en una **segunda ventana** (`login.startApp`, con marcos topFrame / leftFrame / nav).
   2. Menú «Facturas» (imagen `pagador_facturas.png`) › «Carga de Facturas» (`startFunction('/otc/manualLoad.start…')`).

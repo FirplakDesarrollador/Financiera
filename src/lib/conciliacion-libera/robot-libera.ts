@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import type { createClient } from "@/lib/supabase/server";
-import { chromium, type Browser, type BrowserContext, type Frame, type Locator, type Page } from "playwright-core";
+import type { Browser, BrowserContext, Frame, Locator, Page } from "playwright-core";
 import { generarLibro } from "@/lib/conciliacion-libera/excel";
 import { type EstadoEnvio, type Evidencia, type FilaCarga } from "@/lib/conciliacion-libera/types";
 import { sharepointCargasConfigurado, subirCargaASharePoint } from "@/lib/sharepoint/subir";
@@ -23,8 +23,12 @@ type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
 const ESPERA_INGRESO_MS = 5 * 60_000;
 const ESPERA_PANTALLA_MS = 60_000;
 
-/** El robot necesita las credenciales de Libera en el servidor (.env.local) y un Edge instalado en ese equipo. */
+/**
+ * El robot necesita las credenciales de Libera en el servidor (.env.local) y un Edge visible en ese equipo.
+ * En Vercel queda apagado: no hay Edge ni pantalla para que una persona marque el reCAPTCHA.
+ */
 export function robotLiberaConfigurado(): boolean {
+  if (process.env.VERCEL) return false;
   return ["LIBERA_URL", "LIBERA_USUARIO", "LIBERA_CLAVE"].every((k) => Boolean(process.env[k]?.trim()));
 }
 
@@ -77,6 +81,8 @@ export async function ejecutarEnvioLibera(supabase: SupabaseClient, datos: Datos
     await avanzar({ estado: "en_proceso", paso: "Abriendo Libera", mensaje: avisoCopia, archivos: copia });
 
     // 2. Inicio de sesión: el robot llena usuario y clave; la persona marca el reCAPTCHA y da Ingresar.
+    // Playwright se carga solo aquí: importarlo al inicio del módulo rompe las páginas en Vercel (no empaca sus archivos).
+    const { chromium } = await import("playwright-core");
     navegador = await chromium.launch({ channel: "msedge", headless: false, args: ["--start-maximized"] })
       .catch(() => { throw new Detener("error", "No se pudo abrir Microsoft Edge en el equipo donde corre la app."); });
     const contexto = await navegador.newContext({ locale: "es-CO", viewport: null, acceptDownloads: false });

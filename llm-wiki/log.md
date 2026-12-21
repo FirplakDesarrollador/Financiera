@@ -102,3 +102,10 @@
 - A pedido del desarrollador: el robot ya no toma capturas y la copia del Excel va a SharePoint (*TESORERIA/CONFIRMING/Archivos carga facturas*, donde Financiera guarda las cargas), no a Supabase.
 - Permiso: `Sites.ReadWrite.All` (aplicación) en la app de Entra «Financiera» (opción simple elegida por el desarrollador). Tardó ~1 minuto en propagarse (primer intento 403).
 - El Excel de la carga #2 se pasó a SharePoint («Archivo de Carga 18 Diciembre.xlsx») y se borró de Supabase; también las 6 capturas. El bucket `financiera-libera` se eliminó y sus políticas se quitaron (migración `20261218_financiera_libera_envios_sin_bucket.sql`).
+
+## 2026-12-21 · Repositorio y despliegue en Vercel
+
+- Código subido a GitHub `FirplakDesarrollador/Financiera`, rama `Milton`; el desarrollador hizo el merge a `main` y Vercel despliega desde `main` (financiera-mu.vercel.app).
+- Supabase: se agregó `https://financiera-mu.vercel.app/auth/callback` a las Redirect URLs.
+- Login: en el proyecto compartido `auth.users.encrypted_password` es NOT NULL (no es lo estándar de Supabase), así que una cuenta que entra por primera vez con Microsoft falla («Error updating user»). Solo funcionan cuentas que ya existen con correo; Microsoft se vincula al entrar. Mientras el administrador del proyecto no cambie eso, cada persona nueva se crea antes (Admin API, correo confirmado, clave aleatoria no guardada). Creada así la cuenta del aprendiz de Financiera. Ojo: el disparador del CRM la agrega a `CRM_Usuarios` como VENDEDOR.
+- La página de conciliación fallaba en Vercel porque el módulo del robot importaba `playwright-core` al inicio y Vercel no empaca `browsers.json`. Ahora Playwright se importa solo al lanzar el robot, y el robot queda apagado cuando corre en Vercel (`process.env.VERCEL`): allí no hay Edge visible para el reCAPTCHA. En Vercel la carga se genera y se sube a Libera a mano (o desde la app corriendo en el PC).
