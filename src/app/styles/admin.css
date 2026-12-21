@@ -1,0 +1,18 @@
+/* Administración de permisos. Solo tokens de globals.css (docs/manual-identidad-web.md). */
+.admin-pestanas { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.admin-pestanas .datos-chip.activo { background: var(--navy-700); color: var(--white); }
+.admin-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.admin-resultado { align-items: center; display: flex; font-size: .75rem; font-weight: 600; gap: var(--space-1); margin-top: var(--space-1); }
+.admin-resultado.ok { color: var(--success); }
+.admin-resultado.error { color: var(--danger); }
+.admin-formulario { max-height: min(70vh, 640px); overflow-x: hidden; overflow-y: auto; padding-right: var(--space-1); }
+.admin-opciones { border: 1px solid var(--color-border); border-radius: var(--radius-sm); margin: 0; min-width: 0; padding: var(--space-2) var(--space-4); }
+.admin-opciones .form-casilla span { min-width: 0; overflow-wrap: anywhere; }
+.admin-opciones legend { color: var(--color-text); font-size: .875rem; font-weight: 600; padding: 0 var(--space-1); }
+.admin-perfiles { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.admin-perfil { display: flex; flex-direction: column; gap: var(--space-2); }
+.admin-perfil header { align-items: flex-start; display: flex; gap: var(--space-3); justify-content: space-between; }
+.admin-perfil h2 { color: var(--color-text); font-size: 1.0625rem; font-weight: 600; margin: 0; }
+.admin-perfil header p { color: var(--color-text-muted); font-size: .8125rem; margin: var(--space-1) 0 0; }
+.admin-perfil h3 { color: var(--color-text-muted); font-size: .75rem; font-weight: 600; letter-spacing: .04em; margin: var(--space-2) 0 0; text-transform: uppercase; }
+.admin-perfil ul { color: var(--color-text); font-size: .875rem; margin: 0; padding-left: var(--space-5); word-break: break-word; }
