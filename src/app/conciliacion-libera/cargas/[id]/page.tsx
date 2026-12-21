@@ -48,7 +48,8 @@ export default async function CargaPage({ params, searchParams }: { params: Prom
       {enCurso && ultimo && (
         <div className="form-aviso info" role="status" aria-live="polite">
           <LoaderCircle size={18} className="billing-spin" aria-hidden="true" />
-          <span><strong>{ESTADO_ENVIO_TEXTO[ultimo.estado]}.</strong> {ultimo.paso}{ultimo.estado === "esperando_ingreso" ? ` El robot ya escribió el usuario y la clave en la ventana de Edge que se abrió en ${equipo}.` : ""}{ultimo.estado === "en_cola" ? " El programa del robot de Libera tiene que estar abierto en el PC (npm run robot:libera); si no lo toma en 15 minutos, el envío se cancela y puedes reintentar." : ""}</span>
+          <span><strong>{ESTADO_ENVIO_TEXTO[ultimo.estado]}.</strong> {ultimo.paso}{ultimo.estado === "esperando_ingreso" ? ` El robot ya escribió el usuario y la clave en la ventana de Edge que se abrió en ${equipo}.` : ""}{ultimo.estado === "en_cola" ? " El robot de Libera tiene que estar abierto en tu PC; si no lo toma en 15 minutos, el envío se cancela y puedes reintentar." : ""}</span>
+          {ultimo.estado === "en_cola" && <a className="billing-secondary-button" href="/api/conciliacion-libera/robot-kit" download>Descargar el robot para el PC</a>}
         </div>
       )}
       {!enCurso && ultimo && carga.estado === "generada" && (ultimo.estado === "error" || ultimo.estado === "revisar") && (

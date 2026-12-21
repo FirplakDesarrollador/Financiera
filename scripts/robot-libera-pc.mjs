@@ -11,11 +11,21 @@
 //   LIBERA_ROBOT_TOKEN   la misma llave configurada en Vercel (mínimo 32 caracteres)
 //   LIBERA_URL, LIBERA_USUARIO, LIBERA_CLAVE   credenciales de Libera (solo viven en este PC)
 // Ficha: llm-wiki/procesos/conciliacion-libera.md, sección 6d.
+// En un PC sin el proyecto se usa el kit (npm run robot:kit): este mismo programa, con la configuración en
+// configuracion.env y el núcleo ya convertido a JavaScript junto a él.
 import fs from "node:fs";
 
-for (const archivo of [".env.local", ".env.robot"]) if (fs.existsSync(archivo)) process.loadEnvFile(archivo);
+const [mayor] = process.versions.node.split(".").map(Number);
+if (mayor < 22) {
+  console.error(`Este programa necesita Node.js 22 o más nuevo (hay ${process.versions.node}). Instala la versión LTS de https://nodejs.org`);
+  process.exit(1);
+}
 
-const { subirArchivoALibera, credencialesLiberaPresentes } = await import("../src/lib/conciliacion-libera/robot-libera-nucleo.ts");
+const ARCHIVOS_CONFIG = [".env.local", ".env.robot", "configuracion.env"];
+for (const archivo of ARCHIVOS_CONFIG) if (fs.existsSync(archivo)) process.loadEnvFile(archivo);
+
+const NUCLEO = "../src/lib/conciliacion-libera/robot-libera-nucleo.ts"; // el kit lo reemplaza por ./robot-libera-nucleo.mjs
+const { subirArchivoALibera, credencialesLiberaPresentes } = await import(NUCLEO);
 
 const ESPERA_MS = 5_000;
 const ESPERA_FALLA_MS = 20_000;
@@ -36,7 +46,7 @@ try {
 if (llave.length < 32) faltan.push("LIBERA_ROBOT_TOKEN (mínimo 32 caracteres)");
 if (!credencialesLiberaPresentes()) faltan.push("LIBERA_URL, LIBERA_USUARIO y LIBERA_CLAVE");
 if (faltan.length) {
-  console.error(`Falta configurar en .env.local: ${faltan.join("; ")}.`);
+  console.error(`Falta configurar (${ARCHIVOS_CONFIG.filter((a) => fs.existsSync(a)).join(", ") || "no hay archivo de configuración"}): ${faltan.join("; ")}.`);
   process.exit(1);
 }
 

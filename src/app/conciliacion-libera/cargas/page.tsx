@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { Bot } from "lucide-react";
 import EstadoVacio from "@/components/datos/EstadoVacio";
+import { tienePermiso } from "@/lib/auth/acceso";
+import { modoRobotLibera } from "@/lib/conciliacion-libera/robot-libera";
 import { cargarCargas } from "@/lib/conciliacion-libera/datos";
 import { ESTADO_CARGA_TEXTO, RUTA, TITULO_MODULO } from "@/lib/conciliacion-libera/types";
 import { formatCurrency, formatDateLong, formatDateTime, formatNumber } from "@/lib/format";
@@ -7,7 +10,9 @@ import { formatCurrency, formatDateLong, formatDateTime, formatNumber } from "@/
 export const metadata = { title: `Cargas a Libera · ${TITULO_MODULO} | Financiera Firplak` };
 
 export default async function CargasPage() {
-  const cargas = await cargarCargas();
+  const [cargas, puedePreparar] = await Promise.all([cargarCargas(), tienePermiso("conciliacion-libera.preparar")]);
+  // Con la app en Vercel el robot corre en el PC de quien carga: desde aquí se descarga su kit.
+  const kitRobot = puedePreparar && modoRobotLibera() === "pc";
   const sinConfirmar = cargas.filter((c) => c.estado === "generada").length;
 
   return (
@@ -18,6 +23,13 @@ export default async function CargasPage() {
           <h1>Cargas a Libera</h1>
           <p>Cada archivo de carga generado, con sus facturas tal como se entregaron. {sinConfirmar > 0 ? `${formatNumber(sinConfirmar)} sin confirmar.` : ""}</p>
         </div>
+        {kitRobot && (
+          <div className="billing-heading-actions">
+            <a className="billing-secondary-button" href="/api/conciliacion-libera/robot-kit" download title="Programa que abre Libera en tu PC para el «No soy un robot» y sube las cargas. Trae un LÉAME con los pasos.">
+              <Bot size={16} aria-hidden="true" /> Robot de Libera para el PC
+            </a>
+          </div>
+        )}
       </header>
 
       <section className="billing-panel modulo-tabla-panel" aria-labelledby="titulo-cargas">

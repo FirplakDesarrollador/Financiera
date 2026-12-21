@@ -116,3 +116,9 @@
 - Migración `20261221_financiera_libera_robot_pc` aplicada: estado `en_cola`, columnas `modo` y `tomado_el`, `libera_iniciar_envio(p_carga, p_modo)` y las funciones `libera_robot_tomar` / `libera_robot_actualizar` (solo `service_role`).
 - API `/api/robot-libera/tomar` y `/avance` con llave `LIBERA_ROBOT_TOKEN`; el proxy de login las deja pasar porque validan su propia llave.
 - Probado: la API rechaza llaves malas (401) y datos no válidos (400) y no toca envíos que no son del PC (409); la cola en la base, dentro de una transacción revertida (toma una sola vez, avance, «enviada» confirma la carga y escribe el evento). Asesor de seguridad: sin hallazgos nuevos. Falta la prueba con un envío real a Libera.
+
+## 2026-12-21 · Kit del robot de Libera descargable desde la app
+
+- Pedido del desarrollador: poder usar el robot en un PC que no tiene el proyecto. En *Cargas* (con la app en Vercel y permiso «preparar») hay un botón «Robot de Libera para el PC» que descarga un .zip armado en el servidor (`robot-kit.ts` + `src/lib/zip.ts`, sin librerías nuevas). El kit no trae credenciales: la persona llena la llave del robot y las de Libera en `configuracion.env`.
+- `next.config.ts`: `outputFileTracingIncludes` para que Vercel incluya el programa y el núcleo del robot en esa ruta (rutas fijas para no incluir todo el proyecto).
+- Probado: el .zip abre con Windows (Expand-Archive) y el programa arranca en una carpeta sin el proyecto, con el núcleo convertido a JavaScript. Falta probarlo en un PC real.
