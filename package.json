@@ -11,7 +11,8 @@
     "excel:perfil": "node scripts/excel-a-json.mjs",
     "excel:descargar": "node scripts/descargar-sharepoint.mjs",
     "excel:traer": "node scripts/traer-excel.mjs",
-    "libera:codigos-sap": "node --conditions=react-server scripts/conciliacion-libera-codigos-sap.mjs"
+    "libera:codigos-sap": "node --conditions=react-server scripts/conciliacion-libera-codigos-sap.mjs",
+    "robot:libera": "node scripts/robot-libera-pc.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

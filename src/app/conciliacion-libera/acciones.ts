@@ -9,7 +9,7 @@ import { esFechaIso, hoyColombia } from "@/lib/consulta";
 import { validarCufe } from "@/lib/conciliacion-libera/cufe";
 import { cargarCarga, cargarProveedores, conciliar } from "@/lib/conciliacion-libera/datos";
 import { nombreArchivo } from "@/lib/conciliacion-libera/excel";
-import { ejecutarEnvioLibera, robotLiberaConfigurado, robotOcupado } from "@/lib/conciliacion-libera/robot-libera";
+import { ejecutarEnvioLibera, modoRobotLibera, robotOcupado } from "@/lib/conciliacion-libera/robot-libera";
 import { buscarProveedoresPorNit, leerFacturaSap } from "@/lib/conciliacion-libera/sap";
 import { ORIGENES_CUFE, RUTA, type FacturaSap, type OrigenCufe } from "@/lib/conciliacion-libera/types";
 import { createClient } from "@/lib/supabase/server";
@@ -161,20 +161,26 @@ export async function generarCarga(_previo: EstadoAccion, formData: FormData): P
     return { estado: "error", mensaje: mensajeBase(error) };
   }
   revalidatePath(RUTA, "layout");
-  // Si el robot de Libera está configurado en este servidor, la carga se sube sola después de responder.
-  if (robotLiberaConfigurado()) await lanzarEnvio(Number(data));
+  // Si el robot de Libera está habilitado (aquí mismo o en el PC), la carga se sube sola después de responder.
+  if (modoRobotLibera()) await lanzarEnvio(Number(data));
   redirect(`${RUTA}/cargas/${data}?nueva=1`);
 }
 
-/** Registra un intento de envío y deja al robot trabajando después de responder (after). Devuelve un error o null. */
+/**
+ * Registra un intento de envío. Modo «servidor»: el robot trabaja aquí después de responder (after). Modo «pc»: el
+ * envío queda en cola y lo toma el programa del PC. Devuelve un error o null.
+ */
 async function lanzarEnvio(cargaId: number): Promise<string | null> {
-  if (robotOcupado()) return "Ya hay un envío a Libera en curso en este equipo. Espera a que termine.";
+  const modo = modoRobotLibera();
+  if (!modo) return "El envío automático a Libera no está habilitado en este servidor. Sube el archivo a mano.";
+  if (modo === "servidor" && robotOcupado()) return "Ya hay un envío a Libera en curso en este equipo. Espera a que termine.";
   const supabase = await createClient();
-  const { data: envioId, error } = await supabase.rpc("libera_iniciar_envio", { p_carga: cargaId });
+  const { data: envioId, error } = await supabase.rpc("libera_iniciar_envio", { p_carga: cargaId, p_modo: modo });
   if (error) {
     console.error("No se pudo iniciar el envío a Libera", error.code, error.message);
     return mensajeBase(error);
   }
+  if (modo === "pc") return null;
   const [{ data: envio }, carga] = await Promise.all([
     supabase.from("libera_envios").select("intento").eq("id", envioId).single(),
     cargarCarga(cargaId),
@@ -190,11 +196,16 @@ export async function enviarALibera(_previo: EstadoAccion, formData: FormData): 
   if (sinAcceso) return sinAcceso;
   const id = entero(formData.get("id"));
   if (!id) return { estado: "error", mensaje: "No se identificó la carga." };
-  if (!robotLiberaConfigurado()) return { estado: "error", mensaje: "El envío automático a Libera no está configurado en este servidor. Sube el archivo a mano." };
+  const modo = modoRobotLibera();
   const falla = await lanzarEnvio(id);
   if (falla) return { estado: "error", mensaje: falla };
   revalidatePath(`${RUTA}/cargas/${id}`);
-  return { estado: "ok", mensaje: "Abriendo Libera en este equipo. Marca «No soy un robot» y da «Ingresar»." };
+  return {
+    estado: "ok",
+    mensaje: modo === "pc"
+      ? "Enviado al robot de Libera del PC: en unos segundos se abre Libera en ese equipo. Marca «No soy un robot» y da «Ingresar»."
+      : "Abriendo Libera en este equipo. Marca «No soy un robot» y da «Ingresar».",
+  };
 }
 
 /** Confirma que la carga se subió a Libera, o la anula (las facturas vuelven a pendientes). */

@@ -202,11 +202,12 @@ export async function cargarEventos(limite = 300): Promise<Evento[]> {
 
 type FilaEnvioDb = {
   id: number; carga_id: number; intento: number; estado: Envio["estado"]; paso: string | null; mensaje: string | null;
-  cantidad_libera: number | null; archivos: Evidencia[] | null; iniciado_por: string; iniciado_el: string; terminado_el: string | null;
+  cantidad_libera: number | null; archivos: Evidencia[] | null; iniciado_por: string; iniciado_el: string; terminado_el: string | null; modo: Envio["modo"] | null;
 };
 const aEnvio = (e: FilaEnvioDb): Envio => ({
   id: e.id, cargaId: e.carga_id, intento: e.intento, estado: e.estado, paso: e.paso, mensaje: e.mensaje, cantidadLibera: e.cantidad_libera,
   archivos: Array.isArray(e.archivos) ? e.archivos : [], iniciadoPor: e.iniciado_por, iniciadoEl: e.iniciado_el, terminadoEl: e.terminado_el,
+  modo: e.modo ?? "servidor",
 });
 
 /** Intentos de envío a Libera, del más reciente al más antiguo. Con `conEnlaces`, agrega el enlace de SharePoint de la copia del archivo. */

@@ -134,8 +134,11 @@ export type Evento = {
 };
 
 /** Un intento de subir una carga a Libera con el robot (financiera.libera_envios). */
-export type EstadoEnvio = "en_proceso" | "esperando_ingreso" | "enviada" | "revisar" | "error";
+export type EstadoEnvio = "en_cola" | "en_proceso" | "esperando_ingreso" | "enviada" | "revisar" | "error";
+/** Estados de un envío que todavía no termina. */
+export const ENVIO_ACTIVO: EstadoEnvio[] = ["en_cola", "en_proceso", "esperando_ingreso"];
 export const ESTADO_ENVIO_TEXTO: Record<EstadoEnvio, string> = {
+  en_cola: "Esperando el robot de Libera del PC",
   en_proceso: "Subiendo a Libera",
   esperando_ingreso: "Esperando que marques «No soy un robot» en Libera",
   enviada: "Enviada a Libera",
@@ -155,4 +158,6 @@ export type Envio = {
   iniciadoPor: string;
   iniciadoEl: string;
   terminadoEl: string | null;
+  /** servidor: el robot corrió donde corre la app; pc: lo corrió el programa local del PC (app en Vercel). */
+  modo: "servidor" | "pc";
 };
