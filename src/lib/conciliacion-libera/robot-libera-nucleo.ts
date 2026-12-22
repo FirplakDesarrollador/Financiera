@@ -78,8 +78,18 @@ export async function subirArchivoALibera(datos: TrabajoLibera, avanzar: (a: Ava
     contexto.on("page", (p) => p.on("dialog", (d) => manejarDialogo(d, dialogos, aceptarTodo)));
     pagina.on("dialog", (d) => manejarDialogo(d, dialogos, aceptarTodo));
 
-    await pagina.goto(process.env.LIBERA_URL!, { waitUntil: "domcontentloaded" });
-    await pagina.waitForLoadState("networkidle").catch(() => {});
+    // Libera puede tardar en abrir (red lenta, proxy de la empresa): hasta 60 s y un reintento antes de rendirse.
+    let abrio = false;
+    for (let intento = 1; intento <= 2 && !abrio; intento++) {
+      abrio = await pagina.goto(process.env.LIBERA_URL!, { waitUntil: "domcontentloaded", timeout: 60_000 }).then(() => true, (e: unknown) => {
+        console.error(`Libera: no abrió (intento ${intento})`, e instanceof Error ? e.message.split("\n")[0] : e);
+        return false;
+      });
+    }
+    if (!abrio) {
+      throw new Detener("error", "Libera no abrió en este PC (no respondió en 2 intentos de 60 segundos). Revisa que este PC tenga internet y que en Edge abra la dirección de LIBERA_URL; si en Edge tampoco abre, puede ser el proxy o el firewall de la red.");
+    }
+    await pagina.waitForLoadState("networkidle", { timeout: 20_000 }).catch(() => {});
     const campoClave = await enMarcos(pagina, (m) => m.locator("input[type=password]"));
     const campoUsuario = await enMarcos(pagina, (m) => m.locator("input[type=text], input[type=email], input:not([type])").filter({ visible: true }));
     if (!campoClave || !campoUsuario) throw new Detener("error", "No se encontró el formulario de inicio de sesión de Libera.");
@@ -237,7 +247,7 @@ export async function subirArchivoALibera(datos: TrabajoLibera, avanzar: (a: Ava
       resultado = { estado: "revisar", paso: "Se dio «Enviar»; confirma en Libera que quedó cargada", mensaje: `No se encontró el archivo en la lista de procesos de carga de Libera.${avisos}` };
     }
   } catch (e) {
-    const detener = e instanceof Detener ? e : new Detener("error", "El robot falló en un paso inesperado. Revisa la captura y reintenta.");
+    const detener = e instanceof Detener ? e : new Detener("error", `El robot falló en un paso inesperado: ${e instanceof Error ? e.message.split("\n")[0].slice(0, 300) : "error desconocido"}. Reintenta; si se repite, avisa al administrador con este mensaje.`);
     if (!(e instanceof Detener)) console.error("Libera: error del robot", e instanceof Error ? e.message : e);
     resultado = { estado: detener.estado, mensaje: detener.message };
   } finally {
