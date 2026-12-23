@@ -126,3 +126,4 @@
 ## 2026-12-23 · Robot de Libera: el resumen de confirmación se leía doble
 
 - En dos envíos desde el PC el robot respondió «No» porque leyó en el resumen el doble de facturas que tenía la carga. El cuadro «Confirmar Envío» sale en el mismo marco que la barra inferior «Cantidad Facturas en: COP = N», y el robot sumaba los dos números. Ahora lee solo el tramo entre «Resumen de las facturas a procesar» y «desea continuar». El control sigue igual: si no cuadra, responde «No» y no envía. Hay que volver a descargar el kit en el PC.
+- Mismo día: con el conteo ya corregido, la carga entró a Libera pero el robot falló después del «Sí»: Libera cierra la ventana de filtros al enviar y el robot esperaba sobre ella. Ahora espera sin usarla, y cualquier falla después del «Sí» queda como «revisar» (ya pudo haber entrado), no como «error», para que nadie la reintente y la duplique.
