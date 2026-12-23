@@ -122,3 +122,7 @@
 - Pedido del desarrollador: poder usar el robot en un PC que no tiene el proyecto. En *Cargas* (con la app en Vercel y permiso «preparar») hay un botón «Robot de Libera para el PC» que descarga un .zip armado en el servidor (`robot-kit.ts` + `src/lib/zip.ts`, sin librerías nuevas). El kit no trae credenciales: la persona llena la llave del robot y las de Libera en `configuracion.env`.
 - `next.config.ts`: `outputFileTracingIncludes` para que Vercel incluya el programa y el núcleo del robot en esa ruta (rutas fijas para no incluir todo el proyecto).
 - Probado: el .zip abre con Windows (Expand-Archive) y el programa arranca en una carpeta sin el proyecto, con el núcleo convertido a JavaScript. Falta probarlo en un PC real.
+
+## 2026-12-23 · Robot de Libera: el resumen de confirmación se leía doble
+
+- En dos envíos desde el PC el robot respondió «No» porque leyó en el resumen el doble de facturas que tenía la carga. El cuadro «Confirmar Envío» sale en el mismo marco que la barra inferior «Cantidad Facturas en: COP = N», y el robot sumaba los dos números. Ahora lee solo el tramo entre «Resumen de las facturas a procesar» y «desea continuar». El control sigue igual: si no cuadra, responde «No» y no envía. Hay que volver a descargar el kit en el PC.

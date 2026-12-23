@@ -445,8 +445,15 @@ function fechaLibera(texto: string): number | null {
   return Number.isNaN(t) ? null : t;
 }
 
-/** «Cantidad Facturas en COP = 7» del resumen de confirmación (sin «:» a diferencia de la pantalla de filtros). */
-function leerCantidadResumen(texto: string): number | null {
+/** «Cantidad Facturas en COP = 7» del resumen de confirmación (sin «:» a diferencia de la pantalla de filtros).
+ *  El cuadro sale en el mismo marco que la barra inferior «Cantidad Facturas en: COP = 7»: solo se lee el tramo entre
+ *  «Resumen de las facturas a procesar» y «desea continuar», o se sumaría dos veces (28 en vez de 14). */
+export function leerCantidadResumen(textoCompleto: string): number | null {
+  const inicio = textoCompleto.search(/Resumen de las facturas a procesar/i);
+  if (inicio < 0) return null;
+  const resto = textoCompleto.slice(inicio);
+  const fin = resto.search(/desea continuar/i);
+  const texto = fin < 0 ? resto : resto.slice(0, fin);
   const m = [...texto.matchAll(/Cantidad\s+Facturas\s+en\s*:?\s*[A-Z]{3}\s*=\s*([\d.,]+)/gi)].map((x) => Number(x[1].replace(/[.,]/g, "")));
   return m.length ? m.reduce((a, b) => a + b, 0) : null;
 }
