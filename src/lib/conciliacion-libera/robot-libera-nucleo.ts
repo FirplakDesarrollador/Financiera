@@ -57,6 +57,8 @@ export async function subirArchivoALibera(datos: TrabajoLibera, avanzar: (a: Ava
   // persona dé «Salir» a mano.
   const sesion = { dentro: false, saliendo: false };
   let resultado: Avance | null = null;
+  // Después de responder «Sí» la carga ya pudo entrar a Libera: un error de ahí en adelante es «revisar», no «error».
+  let respondioSi = false;
 
   try {
     // 1. Archivo exacto que se sube (generado desde las filas guardadas de la carga, igual que la descarga).
@@ -230,8 +232,10 @@ export async function subirArchivoALibera(datos: TrabajoLibera, avanzar: (a: Ava
     const si = resumen.marco.getByRole("button", { name: /^\s*S[ií]\s*$/i }).or(resumen.marco.locator("input[type=button][value='Si' i], input[type=button][value='Sí' i]")).filter({ visible: true }).first();
     if (!(await si.count().catch(() => 0))) throw new Detener("revisar", "No se encontró «Sí» en la confirmación de Libera. Respóndela a mano y confirma la carga.");
     await si.click();
+    respondioSi = true;
+    // Libera cierra la ventana de filtros al enviar: se espera sin usarla (con ella cerrada, waitForTimeout falla).
     await filtros.waitForLoadState("networkidle").catch(() => {});
-    await filtros.waitForTimeout(5000);
+    await new Promise((ok) => setTimeout(ok, 5000));
     await avanzar({ estado: "en_proceso", paso: "Enviado; verificando en la lista de procesos de carga de Libera" });
 
     // 8. Verificación: «Lista de Procesos de Carga» (Facturas › Carga de Facturas) debe mostrar el archivo TERMINADO,
@@ -247,7 +251,9 @@ export async function subirArchivoALibera(datos: TrabajoLibera, avanzar: (a: Ava
       resultado = { estado: "revisar", paso: "Se dio «Enviar»; confirma en Libera que quedó cargada", mensaje: `No se encontró el archivo en la lista de procesos de carga de Libera.${avisos}` };
     }
   } catch (e) {
-    const detener = e instanceof Detener ? e : new Detener("error", `El robot falló en un paso inesperado: ${e instanceof Error ? e.message.split("\n")[0].slice(0, 300) : "error desconocido"}. Reintenta; si se repite, avisa al administrador con este mensaje.`);
+    const detener = e instanceof Detener ? e : respondioSi
+      ? new Detener("revisar", `Se respondió «Sí» en Libera, pero el robot falló al verificar: ${e instanceof Error ? e.message.split("\n")[0].slice(0, 300) : "error desconocido"}. Revisa en Libera › Carga de Facturas si el archivo quedó TERMINADO y confirma la carga.`)
+      : new Detener("error", `El robot falló en un paso inesperado: ${e instanceof Error ? e.message.split("\n")[0].slice(0, 300) : "error desconocido"}. Reintenta; si se repite, avisa al administrador con este mensaje.`);
     if (!(e instanceof Detener)) console.error("Libera: error del robot", e instanceof Error ? e.message : e);
     resultado = { estado: detener.estado, mensaje: detener.message };
   } finally {
